@@ -11,6 +11,7 @@ import (
 
 	"github.com/jaychillin2607/raft_key_value/internal/api/common"
 	v1 "github.com/jaychillin2607/raft_key_value/internal/api/v1"
+	"github.com/jaychillin2607/raft_key_value/internal/middleware"
 	"github.com/jaychillin2607/raft_key_value/internal/middleware/logger"
 	"go.uber.org/zap"
 )
@@ -26,9 +27,13 @@ func shutdown() error {
 	defer cancel()
 
 	Logger.Info("Stopping server!")
-	err := Server.Shutdown(ctx)
-	if err != nil {
+
+	if err := Server.Shutdown(ctx); err != nil {
 		Logger.Error("Error while server shutdown")
+		return err
+	}
+	if err := v1.KVStore.Close(); err != nil {
+		Logger.Error("Error closing key-value store")
 		return err
 	}
 	return nil
@@ -74,7 +79,7 @@ func startServer() {
 
 	Server = &http.Server{
 		Addr:    PORT,
-		Handler: mux,
+		Handler: middleware.APIRequestLogger(mux),
 	}
 
 	Logger.Info("Starting Server at " + PORT)

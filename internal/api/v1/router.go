@@ -13,5 +13,10 @@ var mux *http.ServeMux
 
 func NewServeMux() *http.ServeMux {
 	mux = http.NewServeMux()
+	mux.HandleFunc("GET /key", Get)
+	mux.HandleFunc("PUT /key", Set)
+	mux.HandleFunc("DELETE /key", Delete)
+	mux.HandleFunc("GET /store-size", Size)
+
 	return mux
 }
